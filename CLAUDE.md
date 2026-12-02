@@ -14,7 +14,8 @@ templates/card.html          카드 공통 틀 (1080×1350, Pretendard)
 templates/episode.example.json  episode.json 작성 예시(가상 내용)
 scripts/render.py            episode.json → out/NN/*.png, public/NN/*.jpg
 scripts/check.py             글자 수·이미지 규격·허구 표시·실제 기관명 검사
-scripts/urls.py              카드 4장의 업로드 URL 목록·접속 확인
+scripts/publish_media.py     승인된 카드 4장을 공개 이미지 저장소에 올리고 URL 기록
+scripts/urls.py              카드 4장의 공개 URL 목록·접속 확인(HTTP 200)
 fonts/                       Pretendard(OFL) + 라이선스
 episodes/NN-슬러그/episode.json   (로컬 전용) 회차 원고
 ```
@@ -34,7 +35,12 @@ episodes/NN-슬러그/episode.json   (로컬 전용) 회차 원고
    ```
    `check.py`가 실패하면 고쳐서 다시 돌린다. 디자인(색·크기·글꼴)은 임의로 바꾸지 않는다: 종이색 #F3EEE3, 초록 #239B47, 빨간 도장 #C23A2B.
 4. **작가 승인 요청.** 본문 전문, `out/NN/card1~4.png`, 인스타 캡션을 보여 주고 "승인"을 기다린다. **승인 없이 절대 게시하지 않는다.** 수정 요청이 오면 2~3을 반복한다.
-5. **승인 후 이미지 URL 확보.** 인스타그램은 공개 URL의 JPEG만 받는다. 저장소가 이미지를 공개하지 않으므로 Windsor `upload_files`(또는 작가가 허락한 다른 호스팅)로 `public/NN/card1~4.jpg`를 올린다. 올리기 전에 "외부로 업로드됩니다"라고 알리고 작가의 승인을 이미 받은 회차인지 확인한다. 결과 URL을 `public/NN/urls.json`(`{"card1": "...", ...}`)에 저장하고 `python scripts/urls.py NN`으로 4장 모두 HTTP 200인지 확인한다.
+5. **승인 후 이미지 URL 확보.** 인스타그램·스레드 게시 기능은 이미지를 **공개 URL**로만 받는다(Windsor `upload_files`는 이 기능들에 쓸 수 없다). 그래서 별도의 공개 이미지 저장소 `HosungKim-Michael/grimm-whatif-media`를 쓴다. 이 저장소에는 **작가가 승인한 회차의 카드 JPEG만, 게시 직전에** 올린다. 미승인 회차의 이미지·원고는 절대 올리지 않는다.
+   ```
+   python scripts/publish_media.py NN     # 카드 4장 업로드 + public/NN/urls.json 생성
+   python scripts/urls.py NN              # 4장 모두 HTTP 200인지 확인
+   ```
+   이미지 저장소의 로컬 클론은 `grimm-whatif` 폴더 옆의 `grimm-whatif-media`에 둔다(다른 위치면 환경변수 `MEDIA_DIR`).
 6. **게시** (Windsor.ai 커넥터). 쓰기 동작이므로 승인된 최종본만 사용한다.
    - 스레드: `create_image_post` (카드 1 + 본문). 스레드에는 이미지 1장만 올릴 수 있다.
    - 인스타그램: `create_carousel_post` (카드 4장 JPEG + 캡션)

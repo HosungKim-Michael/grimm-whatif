@@ -1,7 +1,8 @@
 """게시용 이미지 파일·공개 URL 목록 출력.  사용법: python scripts/urls.py 01
 
-공개 저장소에는 카드 이미지를 올리지 않는다. 그래서 URL은 Windsor upload_files로 업로드한 뒤
-결과 URL을 public/NN/urls.json (gitignore 대상)에 기록해 두고, 이 스크립트가 읽어 보여 준다.
+이 코드 저장소에는 카드 이미지를 올리지 않는다. 승인된 회차는 scripts/publish_media.py 로
+공개 이미지 저장소(grimm-whatif-media)에 올리고, 그 결과 public/NN/urls.json (gitignore 대상)을
+이 스크립트가 읽어 각 URL이 HTTP 200인지 확인한다.
 형식: {"card1": "https://...", "card2": "...", "card3": "...", "card4": "..."}
 """
 import json
