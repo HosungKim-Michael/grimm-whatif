@@ -18,7 +18,8 @@ MEDIA = pathlib.Path(os.environ.get("MEDIA_DIR", ROOT.parent / "grimm-whatif-med
 
 
 def git(*args):
-    return subprocess.run(["git", "-C", str(MEDIA), *args], check=True, capture_output=True, text=True).stdout.strip()
+    return subprocess.run(["git", "-C", str(MEDIA), *args], check=True, capture_output=True, text=True,
+                          encoding="utf-8", errors="replace").stdout.strip()
 
 
 def main():
@@ -36,7 +37,7 @@ def main():
     if git("status", "--porcelain", nn):
         git("-c", "user.name=grimm-whatif", "-c", "user.email=noreply@users.noreply.github.com",
             "commit", "-m", f"{nn}화 카드 이미지 (승인 후 게시용)")
-        git("push", "origin", "HEAD")
+    git("push", "origin", "HEAD")  # 이전 실행에서 푸시만 실패한 경우도 다시 올린다
     branch = git("rev-parse", "--abbrev-ref", "HEAD")
     urls = {f"card{i}": f"https://raw.githubusercontent.com/{owner_repo}/{branch}/{nn}/card{i}.jpg" for i in range(1, 5)}
     (src / "urls.json").write_text(json.dumps(urls, ensure_ascii=False, indent=2), encoding="utf-8")

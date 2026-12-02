@@ -8,6 +8,7 @@ episodes/*
 !episodes/README.md
 public/
 out/
+logs/
 
 __pycache__/
 *.pyc
