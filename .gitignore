@@ -1,0 +1,13 @@
+# 비밀값
+.env
+.env.*
+!.env.example
+
+# 회차 원고·카드 이미지는 공개 저장소에 올리지 않는다 (로컬에만 보관)
+episodes/*
+!episodes/README.md
+public/
+out/
+
+__pycache__/
+*.pyc
